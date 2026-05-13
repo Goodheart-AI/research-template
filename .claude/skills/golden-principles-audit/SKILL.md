@@ -4,6 +4,9 @@ description: Periodic drift sweep over the research repo. Reports — does not a
 when_to_use: Weekly cadence, before any major commit or push, when the repo feels "drifty", or right after a multi-agent run finishes. Triggers on "audit the repo", "drift sweep", "is this clean", "golden principles", "gc the project".
 user-invocable: true
 argument-hint: "[optional: --category drift|hierarchy|paper|reward|context to scope]"
+domain: research-method
+project_types: [pipeline, within-dist, novel]
+criticality: medium
 ---
 
 # Purpose

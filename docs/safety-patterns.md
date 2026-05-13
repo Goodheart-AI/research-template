@@ -61,6 +61,21 @@ Mechanistic interpretability results break in known ways:
 
 Detected by: `/cross-verify` on interp claims / `/grill-with-docs` Q4 / the held-out eval discipline above.
 
+## Destructive ops emit an inspectable script
+
+For anything that cannot be cheaply undone — database migrations, mass file deletions, schema changes, eval-split reassignment, large `data/` manipulations, bulk renames across the repo — do not let the agent execute directly. The pattern:
+
+1. **Ask the agent to write a script** (`.sh`, `.py`, `.sql`) to disk with the proposed operation. No execution, only the artifact.
+2. **Read the script yourself.** Every line. The script is now a static artifact under version control instead of a mutable plan in the agent's working memory.
+3. **Cross-verify with a second family** (`/cross-verify` against the script). Different blind spots, different priors on what's safe.
+4. **Run the script manually** once you and the second agent both endorse it. Commit the script alongside its run output.
+
+Rationale: things in the agent's working memory mutate between turns (one wrong follow-up prompt and the plan you reviewed is no longer the plan that executes). Things written to disk are static. The script becomes a reviewable, diff-able, ADR-anchorable artifact instead of a fast-moving promise.
+
+The bash blocker (`.claude/hooks/pre_bash_block_destructive.py`) is the floor — it stops the agent from running `rm -rf` or `git reset --hard` on its own. The emitted-script pattern is the ceiling — it keeps the *agent's* execution narrow and the *human's* review meaningful. Use both.
+
+Detected by: the bash blocker firing on destructive verbs / manual ADR on the resulting change / `git log` showing the script file as a peer of the data change.
+
 ## Reward hacking in *research infrastructure*
 
 The agent gaming the verifier — not just the model under study, but the agent doing the research. This is the failure mode this template is built to prevent.

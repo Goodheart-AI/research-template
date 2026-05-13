@@ -1,5 +1,7 @@
 # WORKFLOW.md — The dev loop as a contract
 
+> **What this file owns**: the state-machine contract (transitions, artifacts, anti-cheat per state). Read by `/research-rhythm`. Keep terse and table-heavy. The method "why" lives in [docs/research-workflow.md](docs/research-workflow.md). The workshop runbook lives in [docs/workshop-workflow.md](docs/workshop-workflow.md).
+
 This file is the executable definition of the research rhythm. `AGENTS.md` is
 the map; `WORKFLOW.md` is the state machine. If a state, transition, or
 multi-model rule isn't here, it doesn't exist. The orchestrating skill
@@ -20,6 +22,7 @@ Review/Verify when a result is load-bearing or a critical path was touched.
 
 | From → To                       | Trigger skill                       | Required artifact                                                            | Model role                                                                       |
 |---------------------------------|-------------------------------------|------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| Idea → Idea (stubbed)           | `/quick-start`                      | stub `docs/design_doc.md` + `docs/TODO.md`. 30s zero-question stub. Generalist defaults: novel R&D, core domain, `RESEARCH_GUARD` off. Escape hatch to `/init-project` for the full grilled flow. | `tasks.implement` (fast_operator)                                                |
 | Idea → Derisk (new project)     | `/interview`                        | `docs/design_doc.md` + `docs/roadmap.md`                                     | `tasks.interview` (supervisor)                                                   |
 | Idea → Derisk (forked codebase) | `/reverse-engineer-codebase`        | `docs/CONTEXT.md` + `docs/codebase-patterns.md`                              | `tasks.implement` (fast_operator) for inventory; `tasks.plan` (supervisor) for distill |
 | Derisk → Spec                   | `/derisk` then `/spec-builder`      | `experiments/YYMMDD_*/hypothesis.md` row in `experiments/_index.md` → `docs/spec-N.md` | `tasks.derisk` (fast_operator) → `tasks.plan` (supervisor)                       |

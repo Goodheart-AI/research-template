@@ -4,6 +4,9 @@ description: The orchestrator. Detects the current state of the research project
 when_to_use: You're lost — you don't know what skill is next. Or you're opening a fresh session and want to know where you are. Triggers on "where am I", "what's next", "what skill", "I'm stuck", "orient me", "next step".
 user-invocable: true
 argument-hint: "[optional: --new | --inherited | --status]"
+domain: core
+project_types: [pipeline, within-dist, novel]
+criticality: high
 ---
 
 # Purpose

@@ -130,6 +130,29 @@ for f in "${files[@]}"; do
   echo "  done: $f"
 done
 
+# Post-substitution validation: check the 4 placeholders this script substitutes are gone
+# from the 5 files it targets. Other placeholders ({{RESEARCH_QUESTION}}, {{PROJECT_TYPE}},
+# {{PAPER_TITLE_PLACEHOLDER}}, {{CLAIMS_PLACEHOLDER}}) are filled later by /interview, not here.
+# Doc-about-placeholders prose (e.g. docs/customization-guide.md) is intentionally untouched.
+echo "==> validating bootstrap placeholders substituted"
+bootstrap_managed='{{PROJECT_NAME}}|{{PROJECT_SLUG}}|{{MISSION_ONE_LINE}}|{{PROJECT_DESCRIPTION}}'
+remaining=""
+for f in "${files[@]}"; do
+  [ -f "$f" ] || continue
+  hits=$(grep -nE "$bootstrap_managed" "$f" 2>/dev/null || true)
+  if [ -n "$hits" ]; then
+    remaining="${remaining}${f}:\n${hits}\n"
+  fi
+done
+if [ -n "$remaining" ]; then
+  echo "error: bootstrap-managed placeholders survived substitution:" >&2
+  printf '%b' "$remaining" >&2
+  echo "" >&2
+  echo "This is a bug in scripts/bootstrap.sh — the sed step did not work as expected." >&2
+  exit 3
+fi
+echo "  ok: {{PROJECT_NAME}}, {{PROJECT_SLUG}}, {{MISSION_ONE_LINE}}, {{PROJECT_DESCRIPTION}} all substituted"
+
 # .env setup — autocopy template, warn if missing keys.
 if [ ! -f .env ]; then
   if [ -f .env.example ]; then
@@ -182,20 +205,35 @@ fi
 
 cat <<EOF
 
-Template initialized for: ${PROJECT_NAME}
+✓ Bootstrap complete. Template initialized for: ${PROJECT_NAME}
 
-Next:
+Two entry points, pick one:
+
+  Mode A — fast (30 s, agent picks defaults):
+      claude
+      /quick-start         # stubs design_doc + TODO, commits, you start hacking
+
+  Mode B — grilled (15 min, full setup wizard):
+      claude
+      /init-project        # interview → curation → warm-start → roadmap → review-plan
+
+Forking an existing codebase first?
+      claude
+      /reverse-engineer-codebase <path-to-cloned-ref>   # seeds CONTEXT.md + patterns
+      then /quick-start (fast) or /init-project (full)
+
+Step-by-step (if you skip both wizards):
+      /interview → /derisk → /spec-builder → /plan → /tdd-loop → /verify
+
+Lost mid-project?  /research-rhythm   (routes to the next state)
+
+Before you start:
   1. Fill .env with at least ANTHROPIC_API_KEY. Without a second provider key,
      the anti-cheat reviewer ≠ implementer rule degrades to "same model, fresh
      context" (still useful, but weaker).
-  2. Read README.md "The Rhythm" diagram and skim WORKFLOW.md.
-  3. Run:  claude
-  4. New project:       /init-project   (interactive grilling, warm-start, curation)
-     Or step-by-step:   /interview      (grilling) → /derisk → /spec-builder → /plan
-     Forking a repo:    /reverse-engineer-codebase <path-to-cloned-ref>
-     Lost mid-project:  /research-rhythm (routes you to the next state)
+  2. Skim WORKFLOW.md (state contract) and .claude/skills/INDEX.md (skill grid).
 
 Method docs:    docs/research-workflow.md   (the method)
 State contract: WORKFLOW.md                  (transitions, anti-cheat per state)
-Skill listing:  README.md "Skills Reference" table
+Skill index:    .claude/skills/INDEX.md      (one-line per skill)
 EOF

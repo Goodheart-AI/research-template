@@ -1,5 +1,7 @@
 # Research Workflow
 
+> **What this file owns**: the method (80% Bug Rule, Graduation Pattern, MVE, operational tips, cultural norms). The state contract lives in [WORKFLOW.md](../WORKFLOW.md). Workshop-style step-by-step lives in [workshop-workflow.md](workshop-workflow.md).
+
 This is the default operating method for the repo.
 
 ## Why this exists
@@ -29,11 +31,7 @@ A continuum of text files, each mutating at a different rate. Slow-changing file
 
 ## Control plane
 
-This repo treats the file system as the control plane. Artifact hierarchy + `docs/TODO.md` + `experiments/_index.md` are the durable state; the agent picks the next unchecked TODO whose preconditions are met. No external state required.
-
-Symphony pattern (optional): if you'd rather use Linear or GitHub Issues as the control plane, set `LINEAR_API_KEY` in `.env` and run a Symphony-style orchestrator that mirrors TODO rows to issues. Linear becomes a *view*; markdown stays the source of truth. For research, prefer markdown unless the team is already on Linear.
-
-State transitions per skill are codified in `WORKFLOW.md` (the state contract).
+**Control plane**: see [WORKFLOW.md §Control plane](../WORKFLOW.md). Don't re-litigate the rules here.
 
 ## The four phases
 
@@ -116,21 +114,8 @@ That does not mean the result is false. It means it is not yet trustworthy — b
 
 Do not skip step 2. The prototype exists to teach you, not to ship.
 
-## Cross-Model Verification
-Use a second model to check the first model's work. Schwartz's physics research confirmed: Claude and GPT catch each other's errors. For the hardest problems, neither model alone is sufficient.
-
-Specific patterns to watch for:
-- Agent says "verified" without actually checking
-- Agent adjusts parameters to match expected outputs rather than finding real errors
-- Agent generates synthetic data when blocked instead of reporting the issue
-- Agent declares high accuracy from obvious bugs
-
-The model that wrote the code is not the model that should verify it — keep the test-writer and the code-writer separate, or the tests become cheats that make the code pass. See the `cross-verify` skill / `second_opinion` alias in `config/models.json`.
-
-See `docs/agent-roles.md` for the explicit per-task routing and `config/models.json:anti_cheat_routing` for the mechanical rule.
-
-## Council of Models (critical calculations)
-For a result that matters — a headline number, a load-bearing derivation, a "did we beat the baseline?" — run it past a council: Claude + GPT + Gemini, via the `config/models.json` aliases (not hardcoded IDs). If 2 of 3 agree, treat it as high-confidence. If they split, a human adjudicates. Cheap insurance on the numbers that go in the paper.
+## Cross-model verification (council)
+See [WORKFLOW.md §Anti-cheat](../WORKFLOW.md) for the routing rules and `config/models.json:anti_cheat_routing` for the alias config. This doc owns the "why"; WORKFLOW.md owns the "when".
 
 ## The Ratchet (applies to skills too)
 When you hit the same bug-class or the same re-typed prompt scaffold **twice**, that's the signal to encode it: add the gotcha to `CLAUDE.md` section 9, and if it's a workflow, fold it into the relevant `.claude/skills/<name>/SKILL.md` (or make a new skill — see `docs/agent-skills-guide.md`). The third occurrence should be one command, not a re-derivation.

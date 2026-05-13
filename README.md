@@ -28,28 +28,27 @@ Orchestrated by `/research-rhythm`. State contract in `WORKFLOW.md`.
 ## Quickstart
 
 ```bash
-# 1. Create your project from this template
-gh repo create my-project --template goodheart-ai/research-template
-cd my-project
-
-# 2. Bootstrap (interactive: prompts for name, mission, slug)
-#    Also autocopies .env.example -> .env so the anti-cheat router has keys.
-./scripts/bootstrap.sh
-#    or non-interactive:
-./scripts/bootstrap.sh --name "My Project" --slug "my-project" \
-                      --mission "one-line mission" \
-                      --description "one-line description"
-
-# 3. Fill .env with at least ANTHROPIC_API_KEY (recommended: + OPENAI_API_KEY for anti-cheat reviewer).
-
-# 4. Open Claude Code and run the setup wizard
+./scripts/bootstrap.sh --name "My Project" --slug "my-project" --mission "..."
 claude
-> /init-project   # or /reverse-engineer-codebase if forking; /research-rhythm if lost
 ```
 
-`/init-project` walks 8 steps: grilling interview, project type, optional `/warm-start <github-url>` to clone reference repos, optional `/distill-context` to digest a pile of papers, optional `/curate-template` to slim skills/hooks to your domain, fill remaining placeholders, first real commit.
+Then pick one:
 
-In under 15 minutes from clone to first experiment.
+**Mode A — fast (30 s, agent picks defaults):**
+```
+/quick-start
+```
+Generalist defaults (novel R&D, core domain, no RESEARCH_GUARD). Writes stub `docs/design_doc.md` + `docs/TODO.md`, commits, ready summary. Best for workshop demos, forks, and throwaway repos.
+
+**Mode B — grilled (~15 min, full setup wizard):**
+```
+/init-project
+```
+10-step interview-driven flow: `/interview` → `/curate-template` → `/warm-start` → `/distill-context` → `/to-roadmap` → `/review-plan` → final AGENTS.md pass. Best for real research projects with a novel R&D component.
+
+Forking an existing codebase? Start with `/reverse-engineer-codebase <path>`, then `/quick-start` or `/init-project`.
+
+Lost mid-project? `/research-rhythm` routes you to the next state.
 
 ## What gets customized
 
@@ -66,31 +65,40 @@ The wizard fills these for you so you don't start from a blank page:
 
 ## Skills Reference
 
-| Skill | When | Output |
-|---|---|---|
-| `/init-project` | Wizard for fresh clones | Walks the 8-step setup |
-| `/interview` | New research direction | `design_doc.md`, `roadmap.md` |
-| **`/reverse-engineer-codebase`** | Forking an existing repo | `docs/CONTEXT.md`, `docs/codebase-patterns.md` |
-| `/warm-start` | Clone reference repos under `references/` | Per-repo `_summary.md` |
-| `/distill-context` | Digest a pile of papers/PDFs | Prior-art memo |
-| `/curate-template` | Slim skills/hooks for project type | Archives + commit |
-| `/derisk` | Cheapest MVE for an uncertainty | `experiments/YYMMDD_*/hypothesis.md` |
-| `/experiment` | One run, recorded | `experiments/_index.md` row |
-| `/literature-review` | Prior art / refs | `docs/paper/refs.bib` updated |
-| `/spec-builder` | Worth committing to a direction | `docs/spec-N.md` |
-| **`/grill-with-docs`** | Plan looks shaky vs glossary/ADRs | Hardened plan + possible ADR |
-| `/plan` | Breaking a spec into TODOs | `docs/plan.md`, `docs/TODO.md` rows |
-| `/review` | After plan or implementation | Inline critique, model identity printed |
-| `/verify` | Result claimed | Pass/fail with logs |
-| `/cross-verify` | Critical number, surprising result | Council vote (3 families) |
-| `/anchor-paper-to-code` | Paper vs code drift | Diff report |
-| `/handoff` | End of a TODO | `docs/handoff.md` + CHANGELOG entry |
-| **`/research-rhythm`** | Don't know what's next | Routes you to the right state |
-| **`/adr-write`** | Load-bearing decision | `docs/adr/NNNN-*.md` |
-| **`/golden-principles-audit`** | Has the project drifted? | Drift report vs AGENTS.md + ADRs |
-| `/skill-creator` | The 2× rule trips | New skill scaffold |
+This template ships ~22 skills, but you only ever type **five**. The front-door skills auto-chain into each other and call the rest as subroutines. Memorize the five; ignore the rest until a SKILL.md references them.
 
-Skills in **bold** are new in this revision.
+### The five you type
+
+```
+/init-project → /derisk → /tdd-loop → /verify → /handoff
+```
+
+| # | Skill | What it does | What it writes | Chains into |
+|---|---|---|---|---|
+| 1 | **`/init-project`** | Auto-runs `./scripts/bootstrap.sh`, then grills you, curates skills, optional warm-start & prior-art distill, builds vertical-slice roadmap + TODO, second-model reviews the plan | `AGENTS.md` §1–3, `docs/design_doc.md`, `docs/roadmap.md`, `docs/TODO.md`, `references/` if warm-started; several commits | `/derisk` (auto) |
+| 2 | **`/derisk`** | Cheapest experiment for your biggest uncertainty. Vibe-code is allowed here and *only* here | `experiments/YYMMDD_*/hypothesis.md` + run folder, `experiments/_index.md` row, `docs/notes.md` finding | `/tdd-loop` if direction is worth building; loop if inconclusive; stop if killed |
+| 3 | **`/tdd-loop`** | One vertical slice end-to-end: auto-pulls `/spec-builder` + `/plan` if needed, then writes failing test (family A) → makes it green (family B) → reviewer revert-checks (family C) | `tests/test_X.py`, `src/<module>.py`, `docs/spec-N.md` / `docs/plan.md` if pre-flight ran; one commit per slice | `/verify` (auto) |
+| 4 | **`/verify`** | Scoped tests; auto-escalates to `/cross-verify` for `config/critical_paths.json` hits; auto-anchors `paper.md` to code if paper exists | `CHANGELOG.md` / `docs/notes.md` failure entries, council vote in `.coordinator/council_*.json` if cross-verified | `/tdd-loop` for next slice if PASS + more slices left, or `/handoff` if wrapping; FAIL hands back to you |
+| 5 | **`/handoff`** | Writes the session memory so the next agent inherits everything | `docs/handoff.md`, `docs/progress.md`, `docs/notes.md` failed-approaches list, `CHANGELOG.md` one-line entry | Terminal. Next session's `SessionStart` hook auto-loads `progress.md` + `CHANGELOG.md` |
+
+### The one safety net
+
+| Skill | When |
+|---|---|
+| **`/research-rhythm`** | You're lost: "what skill am I supposed to type now?" It reads the repo state (git log, artifacts, TODO) and answers |
+
+### Subroutines (called by the five; you almost never invoke directly)
+
+`/interview`, `/curate-template`, `/warm-start`, `/distill-context`, `/to-roadmap`, `/review-plan` (all called by `/init-project`); `/experiment`, `/literature-review` (called by `/derisk`); `/spec-builder`, `/grill-with-docs`, `/plan`, `/review` (called by `/tdd-loop`); `/cross-verify`, `/anchor-paper-to-code` (called by `/verify`).
+
+### Standalone utilities
+
+| Skill | When |
+|---|---|
+| `/adr-write` | A load-bearing decision is being made (often auto-called by `/spec-builder` or `/tdd-loop` on deviation) |
+| `/reverse-engineer-codebase` | Forking an existing repo — use this *instead of* `/init-project` |
+| `/skill-creator` | You've re-typed the same prompt twice — the 2× rule says encode it |
+| `/golden-principles-audit` | Periodic (weekly) drift sweep; not part of the active loop |
 
 ## Docs Reference
 

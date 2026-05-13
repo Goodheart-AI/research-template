@@ -22,7 +22,7 @@ Decide *how* to verify, then do it, then report honestly. "Verified" is a claim 
 
 # Workflow
 1. Identify what changed (`git diff` or the user's description) and what claim is being made.
-2. Route: code change → (a); critical calc / surprising result / key claim → (a) + (b); anything producing data/metrics → also (c).
+2. Route: code change → (a); critical calc / surprising result / key claim → (a) + (b); anything producing data/metrics → also (c). If the change touched a file matching `config/critical_paths.json`, mode (b) becomes mandatory (auto-invoke `/cross-verify`). If `docs/paper/paper.md` exists and the change could affect a claim in it, also auto-invoke `/anchor-paper-to-code` after (a) passes.
 3. Run the checks. Surface errors verbosely; surface success concisely.
 4. **On failure: stop and diagnose.** Record what failed in `CHANGELOG.md` or `docs/notes.md` (what broke, the error, the hypothesis). Then find the actual cause. Do **not** silently retry, and do **not** tweak parameters/thresholds/seeds to make it pass — that's making the check lie, not making the code right.
 5. Report using the template. If a check couldn't run, say so — never skip silently.
@@ -59,3 +59,13 @@ A surprising result is, with high probability, a bug — in the code, the data, 
   - UNVERIFIED: [checks that couldn't run, with reason]
 - **Surprising-result check:** if any result was unexpected — which 80%-Bug causes were ruled out, which still open.
 - **Recommendation:** ship / fix first / needs a second model / needs manual inspection of [artifact].
+
+# Next step (skill chaining)
+After the report:
+
+1. **PASS + more slices left in current vertical** → invoke `/tdd-loop` for the next `current` slice in `docs/TODO.md`. Same continuous arc the user signed up for.
+2. **PASS + current vertical complete** → if the session has been going > ~2 hours OR the user signals "let's wrap": invoke `/handoff` to write the session memory. Otherwise prompt the user: "Vertical N complete. Start Vertical N+1, or `/handoff` to wrap?"
+3. **PASS + paper anchor drift detected by step 2's auto-anchor** → return control to the user with the drift report; don't autopilot through paper edits.
+4. **FAIL** → do not chain. Stop, report, let the user adjudicate. A failing verify is a decision point, not a step to skip past.
+
+The 5-skill workflow's whole point is that the user only types one slash command per phase. `/verify` is the phase-3 anchor — chain out of it into either the next slice or the session wrap, never back to the user mid-vertical.

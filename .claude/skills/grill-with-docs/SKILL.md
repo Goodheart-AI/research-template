@@ -4,6 +4,9 @@ description: One-question-at-a-time grilling of a proposed plan against the proj
 when_to_use: You have a draft plan/spec/change AND existing anchors (docs/CONTEXT.md, docs/design_doc.md, docs/paper/paper.md, docs/adr/*, docs/codebase-patterns.md). Run before /spec-builder or /plan.
 user-invocable: true
 argument-hint: "[the proposed plan or change in 1-2 sentences]"
+domain: core
+project_types: [pipeline, within-dist, novel]
+criticality: high
 ---
 
 # Purpose

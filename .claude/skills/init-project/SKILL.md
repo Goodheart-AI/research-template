@@ -1,7 +1,7 @@
 ---
 name: init-project
 description: One-shot setup wizard for a freshly cloned research template — runs grilling, curation, warm-start, distillation, vertical-slice roadmap, plan review, and the first real commits.
-when_to_use: After `./scripts/bootstrap.sh` completes. Or when picking up a partially-initialized template repo.
+when_to_use: After `./scripts/bootstrap.sh` completes AND you want the full grilled flow (~15 min). For a 30-second zero-question setup, use `/quick-start` instead. Also use `/init-project` when picking up a partially-initialized template repo.
 user-invocable: true
 disable-model-invocation: true
 argument-hint: "[optional: one-line project description to skip the first prompt]"
@@ -22,7 +22,7 @@ Walk a freshly bootstrapped research template from "placeholders substituted" to
 
 # Workflow
 
-1. **Sanity-check bootstrap ran.** Read `AGENTS.md`. If it still contains `{{PROJECT_NAME}}` or `{{MISSION_ONE_LINE}}`, abort with: "run `./scripts/bootstrap.sh` first." Confirm `git log` has the initial commit.
+1. **Bootstrap (auto-run if needed).** Read `AGENTS.md`. If it still contains `{{PROJECT_NAME}}` or `{{MISSION_ONE_LINE}}`, run `./scripts/bootstrap.sh` yourself via Bash — interactively ask the user for name/slug/mission/description as the script's prompts arise, then pass them through. The user invoked this skill specifically so they don't have to context-switch to a terminal. If `git log` already has the initial commit, skip to step 2.
 
 2. **Run `/interview` inline** (NOT as a subagent — the user wants to chat). Surfaces project type (pipeline / within-dist / novel), domain (interp / evals / governance / agency / generic), and management surface (TODO.md / Linear / GitHub Issues). Output: drafted `docs/design_doc.md` and `docs/roadmap.md`, committed as two commits.
 
@@ -40,7 +40,10 @@ Walk a freshly bootstrapped research template from "placeholders substituted" to
 
 9. **Final AGENTS.md pass.** Re-read AGENTS.md, confirm §1–§3 are full and §References is populated. Tighten wording if a section reads stale. Commit: `docs(agents): final init pass`.
 
-10. **Print "ready" summary.** What was set up (bullets), what was curated, the suggested next action (`/derisk` if uncertainty is high, else Vertical 0's first TDD task), and the 3-line dogfood TODO: "commit 1 = first experiment, commit 2 = first verification, commit 3 = handoff."
+10. **Print "ready" summary, then chain into `/derisk`.** What was set up (bullets), what was curated, the 3-line dogfood TODO: "commit 1 = first experiment, commit 2 = first verification, commit 3 = handoff." Then **immediately invoke `/derisk`** with the top uncertainty from the interview as its argument (unless the user explicitly says "stop here"). The whole point of the 5-skill workflow is that the user types `/init-project` once and the agent walks them through the rest — don't dump them back at a blank prompt asking "what's next?".
+
+# Next step
+After printing the ready summary, invoke `/derisk` automatically. The user picked the 5-skill workflow; respect it. They can interrupt if they want a break.
 
 # Rules
 - Interactive: the user is in the chat. Don't fan out subagents for `/interview` — they want to be grilled directly.

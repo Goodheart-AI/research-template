@@ -1,5 +1,7 @@
 # Workshop Workflow
 
+> **What this file owns**: the workshop runbook (pre-flight, bootstrap walkthrough, /init-project table, RESEARCH_GUARD explainer, inner-loop worked example). The state contract lives in [../WORKFLOW.md](../WORKFLOW.md). The method/philosophy lives in [research-workflow.md](research-workflow.md).
+
 > **tl;dr**: this is the end-to-end workflow for using the research-template. It fits inside a workshop session (about 90 minutes hands-on, with most of it spent on the inner loop). It implements the artifact hierarchy from the Mila Quebec agentic-research blog (Perez/Chua/Hughes, 2026-05) and the Goodheart research-mode principles in `AGENTS.md`.
 
 Two audiences: the workshop attendee who is going to walk this with us live, and Future You who picked up a research-template repo and needs a refresher on what the standard moves are.
@@ -157,7 +159,7 @@ an end-to-end working pipeline. We add capability, not infrastructure.
 - Robustness: probe accuracy vs feature sparsity / norm.
 ```
 
-Note: V0 is intentionally crude. The point is to see a number end-to-end before you build anything well. The 80% Bug Rule says most surprises in research code are bugs, and the only way to find them is to have the whole pipeline run.
+Note: V0 is intentionally crude. The point is to see a number end-to-end before you build anything well. (See the 80% Bug Rule in [research-workflow.md](research-workflow.md) for the "why".)
 
 ## Step 3: The inner loop (TDD vertical slices)
 
@@ -285,6 +287,7 @@ The reference card. Print this, tape it next to your monitor, never re-read the 
 
 | Skill | Use for | Aliases / notes |
 |---|---|---|
+| `/quick-start` | 30s, agent picks defaults — fast path for workshops, forks, throwaway repos. Escape hatch to `/init-project` later. | - |
 | `/init-project` | One-time setup wizard (10 steps). | - |
 | `/interview` | Grilling: clarify a research idea before any code. | Called by `/init-project` step 2. Can also be run standalone mid-project when scope shifts. |
 | `/curate-template` | Slim skills/hooks to your domain. Show / curate / restore modes. | `/curate-template show` is read-only. |

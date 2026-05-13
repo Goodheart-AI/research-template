@@ -4,6 +4,9 @@ description: First-touch pass on an inherited or forked research codebase. Walks
 when_to_use: First touch on a forked/inherited research codebase, before writing any code against it.
 user-invocable: true
 argument-hint: "[path to cloned reference repo OR root of current project]"
+domain: core
+project_types: [pipeline, within-dist]
+criticality: medium
 ---
 
 # Purpose

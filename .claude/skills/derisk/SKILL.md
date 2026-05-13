@@ -44,3 +44,13 @@ Write the plan into a new run folder `experiments/YYMMDD_<short-name>/` using th
 - `docs/research-workflow.md` (the De-risk phase)
 - `references/warm-start.md`
 - `experiments/_index.md` and `experiments/_template.md`
+
+# Next step (skill chaining)
+When the de-risk loop yields a clear direction worth building (the result was informative AND the recommendation is "proceed"):
+
+1. **If the direction is well-specified** (you know what to build, what to test, what success looks like): invoke `/tdd-loop` with the first vertical slice's failing-test name as the argument. `/tdd-loop` will pull `/spec-builder` + `/plan` + `/review` as its pre-steps automatically.
+2. **If the direction is real but underspecified** (you know it's worth pursuing but the implementation shape is fuzzy): invoke `/spec-builder` first to write a handoff-ready spec, which then chains into `/tdd-loop`.
+3. **If the result killed the direction**: don't chain — return control to the user with a summary of what was killed and the next-best alternative. They'll decide what to grill next.
+4. **If the result was inconclusive** (you couldn't run the experiment, or the data didn't separate): loop — propose a sharper sub-experiment and rerun `/derisk` on it.
+
+Default action: option 1. Most de-risks that succeed produce enough spec to TDD against directly.
