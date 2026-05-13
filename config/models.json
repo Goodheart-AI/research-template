@@ -1,0 +1,150 @@
+{
+  "_doc": "Single source of truth for model routing. Every literal provider/model ID lives here. Outside scripts/model_client.py, no source file may import anthropic / openai / google.generativeai. Tasks pick aliases; aliases pick providers; the wrapper resolves the concrete model ID. Choose by task shape, not brand loyalty.",
+  "providers": {
+    "anthropic": {
+      "env": "ANTHROPIC_API_KEY",
+      "sdk": "anthropic",
+      "models": {
+        "opus": "claude-opus-4-7",
+        "sonnet": "claude-sonnet-4-7",
+        "haiku": "claude-haiku-4-5"
+      },
+      "default_for_aliases": ["fast_operator", "supervisor", "subagent"]
+    },
+    "openai": {
+      "env": "OPENAI_API_KEY",
+      "sdk": "openai",
+      "models": {
+        "opus": "gpt-5.4-pro",
+        "sonnet": "gpt-5.4",
+        "haiku": "gpt-5.4-mini",
+        "reasoner": "o4-2026-02"
+      },
+      "default_for_aliases": ["deep_research", "second_opinion"]
+    },
+    "google": {
+      "env": "GOOGLE_API_KEY",
+      "env_alt": "GEMINI_API_KEY",
+      "sdk": "google-generativeai",
+      "models": {
+        "opus": "gemini-2.5-pro",
+        "sonnet": "gemini-2.5-flash",
+        "haiku": "gemini-2.5-flash-lite"
+      },
+      "default_for_aliases": ["third_opinion"]
+    },
+    "xai": {
+      "env": "XAI_API_KEY",
+      "sdk": "openai_compatible",
+      "base_url": "https://api.x.ai/v1",
+      "models": {
+        "opus": "grok-4",
+        "sonnet": "grok-4-fast"
+      },
+      "default_for_aliases": []
+    },
+    "openrouter": {
+      "env": "OPENROUTER_API_KEY",
+      "sdk": "openai_compatible",
+      "base_url": "https://openrouter.ai/api/v1",
+      "models": {
+        "llama_opus": "meta-llama/llama-3.3-70b-instruct",
+        "qwen_opus": "qwen/qwen-2.5-72b-instruct",
+        "deepseek": "deepseek/deepseek-chat",
+        "mistral_opus": "mistralai/mistral-large-2411"
+      },
+      "default_for_aliases": ["visual_debug"]
+    },
+    "local": {
+      "env": "OLLAMA_HOST",
+      "sdk": "openai_compatible",
+      "base_url_default": "http://localhost:11434/v1",
+      "models": {
+        "opus": "llama3.3:70b",
+        "sonnet": "llama3.1:8b"
+      },
+      "default_for_aliases": []
+    }
+  },
+  "aliases": {
+    "fast_operator": {
+      "tier": "sonnet",
+      "preferred_provider": "anthropic",
+      "use_for": "interactive repo work, small fixes, experiment iteration"
+    },
+    "deep_research": {
+      "tier": "opus",
+      "preferred_provider": "openai",
+      "use_for": "prior art, lit review, multi-source synthesis"
+    },
+    "second_opinion": {
+      "tier": "opus",
+      "preferred_provider": "openai",
+      "use_for": "cross-check a plan/implementation/interpretation",
+      "must_differ_from": "implementer_family"
+    },
+    "third_opinion": {
+      "tier": "opus",
+      "preferred_provider": "google",
+      "use_for": "third voice in the council",
+      "must_differ_from": "implementer_family"
+    },
+    "visual_debug": {
+      "tier": "sonnet",
+      "preferred_provider": "openrouter",
+      "use_for": "reading code while investigating, parallel agents"
+    },
+    "supervisor": {
+      "tier": "opus",
+      "preferred_provider": "anthropic",
+      "use_for": "planning, delegation, synthesis of subagent results"
+    },
+    "subagent": {
+      "tier": "sonnet",
+      "preferred_provider": "anthropic",
+      "use_for": "codebase search, pattern analysis, test writing, impact analysis"
+    },
+    "code_judge": {
+      "tier": "haiku",
+      "preferred_provider": "anthropic",
+      "use_for": "fast LLM-judge sensor in PreToolUse hooks (principle_judge.py) — must be cheap and fast. Prefer haiku-tier (Anthropic Haiku or Gemini Flash Lite) — every Write|Edit invokes this."
+    }
+  },
+  "tasks": {
+    "interview":            { "alias": "supervisor" },
+    "plan":                 { "alias": "supervisor" },
+    "derisk":               { "alias": "fast_operator" },
+    "implement":            { "alias": "fast_operator" },
+    "test_writer":          { "alias": "second_opinion", "anti_cheat": true },
+    "review":               { "alias": "second_opinion", "anti_cheat": true },
+    "cross_verify":         { "council": ["fast_operator", "second_opinion", "third_opinion"] },
+    "anchor_paper_to_code": { "alias": "supervisor", "fresh_session": true },
+    "handoff_writer":       { "alias": "fast_operator" },
+    "literature_review":    { "alias": "deep_research" },
+    "code_judge":           { "alias": "code_judge" }
+  },
+  "anti_cheat_routing": {
+    "_doc": "When a task has anti_cheat:true, the wrapper rejects the preferred provider if it matches the family that produced the artifact being checked. The implementer family is tracked in .model-cache/last_implementer.json (provider name).",
+    "applies_to_tasks": ["review", "test_writer", "cross_verify"],
+    "fallback_order": ["openai", "google", "anthropic", "openrouter", "xai"],
+    "rule": "Walk fallback_order; pick the first provider that (a) has an API key set and (b) is not the implementer family. Fail loudly if none qualifies."
+  },
+  "council": {
+    "size": 3,
+    "families": ["anthropic", "openai", "google"],
+    "tie_break": "human",
+    "_doc": "cross_verify task fans out to exactly these three families at their opus tier."
+  },
+  "cache": {
+    "dir": ".model-cache",
+    "key_fields": ["provider", "model", "system", "prompt", "temperature", "seed"],
+    "_doc": "Reproducible reruns. Per-researcher; not committed."
+  },
+  "policy": {
+    "do_not_hardcode_provider_model_ids": true,
+    "principle": "Choose by task shape, not by brand loyalty.",
+    "fail_loudly_on_missing_key": true,
+    "wrapper_path": "scripts/model_client.py",
+    "_doc": "Every literal model ID is in this file. Outside scripts/model_client.py, no source file may import anthropic / openai / google.generativeai."
+  }
+}

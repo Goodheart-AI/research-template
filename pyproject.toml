@@ -1,0 +1,33 @@
+[project]
+# HINT: {{PROJECT_SLUG}} filled by scripts/bootstrap.sh from --slug flag (kebab-case, ^[a-z][a-z0-9-]*[a-z0-9]$).
+name = "{{PROJECT_SLUG}}"
+version = "0.1.0"
+description = "Starter repo for AI-native research workflows."
+requires-python = ">=3.11"
+dependencies = [
+  # Provider SDKs are lazy-imported by scripts/model_client.py; listing them
+  # here means `uv sync` pre-fetches and they're available the first time a
+  # researcher calls chat() / council_of_models(). The wrapper is the *only*
+  # legal place to import these (see config/models.json:policy.wrapper_path).
+  "anthropic>=0.30",
+  "openai>=1.30",
+  "google-generativeai>=0.7",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.0.0",
+  "pytest-mock>=3.12",
+  "ruff>=0.6.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,15 @@
+{
+  "_doc": "Paths whose modification auto-triggers /cross-verify on review. The auto_route_review.py hook reads this. AI-safety bias: anything that touches evaluation, scoring, or eval data lands here.",
+  "patterns": [
+    "experiments/**/eval.py",
+    "experiments/**/eval_*.py",
+    "**/scoring.py",
+    "**/metric*.py",
+    "**/metrics.py",
+    "evals/**/*.py",
+    "evals/heldout/**",
+    "docs/paper/paper.md",
+    "config/models.json"
+  ],
+  "_advice": "If a touch to any of these goes through review without a /cross-verify run, that's a reward-hacking surface. Tighten this list as the project matures."
+}

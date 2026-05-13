@@ -1,0 +1,11 @@
+# Semgrep exclusions for research template
+# Prevents scanning generated/cached/vendor directories
+
+.venv/
+.ruff_cache/
+.coordinator/
+.claude/worktrees/
+node_modules/
+__pycache__/
+*.pyc
+experiments/*/outputs/

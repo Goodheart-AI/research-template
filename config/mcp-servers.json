@@ -1,0 +1,39 @@
+{
+  "recommended_servers": [
+    {
+      "name": "linear",
+      "priority": "high",
+      "why": "Pull issue context, cycles, and backlog state into agent sessions.",
+      "setup_note": "Use the official Linear MCP endpoint or client instructions from Linear's docs."
+    },
+    {
+      "name": "semantic-scholar",
+      "priority": "high",
+      "why": "Find papers and paper metadata during research planning.",
+      "setup_note": "Use an official or well-maintained MCP server with read-only paper search."
+    },
+    {
+      "name": "deepwiki-or-repo-docs",
+      "priority": "medium",
+      "why": "Query external repos before deciding whether to clone them into references.",
+      "setup_note": "Good for comparing unfamiliar libraries or codebases."
+    },
+    {
+      "name": "github",
+      "priority": "medium",
+      "why": "Repository, PR, and issue context without switching tools.",
+      "setup_note": "Requires auth and should be set up according to your org policies."
+    },
+    {
+      "name": "notion",
+      "priority": "optional",
+      "why": "Useful only if Notion is part of the team's actual operating system.",
+      "setup_note": "Do not add by default unless people really use it."
+    }
+  ],
+  "policy": {
+    "start_small": true,
+    "default_rule": "Only add MCP servers that remove a real recurring bottleneck.",
+    "security_rule": "Prefer read-only and least-privilege setups where possible."
+  }
+}

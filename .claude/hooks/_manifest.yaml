@@ -1,0 +1,72 @@
+# Hook registry. Used by /curate-template to filter hooks per project.
+# When a hook is archived (curation), its registration is removed from settings.json
+# and the file is moved to docs/hooks-archive/<name>/.
+#
+# Schema per hook:
+#   required:    true|false — required hooks cannot be archived
+#   domain:      core | infra | multi-agent | research-method
+#   event:       PreToolUse | PostToolUse | SessionStart | Stop | UserPromptSubmit
+#   matcher:     tool-name pattern (e.g. "Bash", "Write|Edit", "Write|Edit|MultiEdit").
+#                Empty string for events that don't match tools (SessionStart, Stop).
+#   description: one-liner explaining what the hook does.
+hooks:
+  enforce_uv:
+    required: true
+    domain: core
+    event: PreToolUse
+    matcher: "Bash"
+    description: "Block raw python/pip; suggest uv"
+  pre_bash_block_destructive:
+    required: true
+    domain: core
+    event: PreToolUse
+    matcher: "Bash"
+    description: "Block rm -rf, git reset --hard, git push --force to main, etc."
+  enforce_model_aliases:
+    required: true
+    domain: core
+    event: PreToolUse
+    matcher: "Write|Edit|MultiEdit"
+    description: "Block literal anthropic/openai imports + raw model-name strings"
+  secret_scan:
+    required: true
+    domain: core
+    event: PreToolUse
+    matcher: "Write|Edit|MultiEdit"
+    description: "Scan for secrets pre-commit"
+  auto_lint:
+    required: false
+    domain: infra
+    event: PostToolUse
+    matcher: "Write|Edit|MultiEdit"
+    description: "ruff format on Python edits"
+  supervisor_lite:
+    required: false
+    domain: multi-agent
+    event: PreToolUse
+    matcher: "Bash"
+    description: "Serialize heavy commands across multi-agent sessions"
+  session_start_load_context:
+    required: false
+    domain: research-method
+    event: SessionStart
+    matcher: ""
+    description: "SessionStart: cat TODO.md / progress.md / handoff.md"
+  stop_research_checklist:
+    required: false
+    domain: research-method
+    event: Stop
+    matcher: ""
+    description: "Stop: advisory checklist if dirty repo"
+  post_edit_notebook_hygiene:
+    required: false
+    domain: research-method
+    event: PostToolUse
+    matcher: "Write|Edit|MultiEdit"
+    description: "PostToolUse: strip ipynb outputs"
+  principle_judge:
+    required: false
+    domain: research-method
+    event: PreToolUse
+    matcher: "Write|Edit"
+    description: "LLM-judge sensor (code_judge alias). Blocks graceful-fallback shapes. Opt-in via RESEARCH_GUARD=1 env var."
